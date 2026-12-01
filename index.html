@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HydroPipe VN - Tính & Chọn Đường Kính Ống Cấp Thoát Nước Dân Dụng</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>HydroPipe VN</h1>
+      <p>Tính lưu lượng & chọn/kiểm tra đường kính ống cấp thoát nước nhà dân dụng (TCVN 4513, TCVN 4474, TCVN 7957)</p>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="btn_sample">Nạp dữ liệu mẫu</button>
+      <button type="button" class="btn" id="btn_export_csv">Xuất CSV</button>
+      <button type="button" class="btn" id="btn_print">In báo cáo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Chức năng chính">
+      <button type="button" class="tab-btn active" data-tab="water">1. Ống Cấp Nước</button>
+      <button type="button" class="tab-btn" data-tab="waste">2. Ống Thoát Nước Thải</button>
+      <button type="button" class="tab-btn" data-tab="storm">3. Ống Thoát Nước Mưa</button>
+      <button type="button" class="tab-btn" data-tab="summary">4. Tổng Hợp Tuyến Ống</button>
+    </nav>
+
+    <!-- TAB 1: ỐNG CẤP NƯỚC -->
+    <section id="panel-water" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Thông số tuyến ống cấp nước (TCVN 4513:1988)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="w_lineName">Tên tuyến ống</label>
+              <input type="text" id="w_lineName" />
+            </div>
+            <div class="field">
+              <label for="w_lineType">Loại tuyến</label>
+              <select id="w_lineType">
+                <option value="riser">Trục đứng / Ống chính (v_kt 1.0–1.5 m/s)</option>
+                <option value="branch">Ống nhánh (v_kt 0.7–1.2 m/s)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="w_material">Vật liệu ống</label>
+              <select id="w_material"></select>
+            </div>
+            <div class="field">
+              <label for="w_selected_d_mm">Cỡ ống thương mại kiểm tra</label>
+              <select id="w_selected_d_mm"></select>
+            </div>
+            <div class="field">
+              <label for="w_alpha">Hệ số α</label>
+              <input type="number" step="0.1" min="0.2" id="w_alpha" />
+            </div>
+            <div class="field">
+              <label for="w_length_m">Chiều dài đoạn ống (m)</label>
+              <input type="number" step="0.5" min="0.1" id="w_length_m" />
+            </div>
+            <div class="field">
+              <label for="w_manualN">Nhập trực tiếp tổng N (nếu có)</label>
+              <input type="number" step="0.1" min="0" id="w_manualN" placeholder="Tự tính từ thiết bị" />
+            </div>
+          </div>
+
+          <h2 style="margin-top: 16px;">Số lượng thiết bị dùng nước</h2>
+          <div id="w_fixtures" class="fixtures-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Kết quả tính & chọn đường kính cấp nước</h2>
+          <div id="w_result"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="w_apply_rec">Áp dụng cỡ ống đề xuất</button>
+            <button type="button" class="btn" id="w_add_line">Lưu tuyến vào bảng tổng hợp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ỐNG THOÁT NƯỚC THẢI -->
+    <section id="panel-waste" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Thông số thủy lực ống thoát nước thải (TCVN 4474 / 7957)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="ww_lineName">Tên tuyến ống thoát thải</label>
+              <input type="text" id="ww_lineName" />
+            </div>
+            <div class="field">
+              <label for="ww_lineType">Loại tuyến</label>
+              <select id="ww_lineType">
+                <option value="horizontal">Ống ngang / Ống thoát chính (h/D ≤ 0.55)</option>
+                <option value="stack">Ống đứng thoát thải (h/D ≤ 0.60)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ww_d_mm">Đường kính ống dự kiến</label>
+              <select id="ww_d_mm"></select>
+            </div>
+            <div class="field">
+              <label for="ww_slope">Độ dốc i (m/m, ví dụ 0.02 = 2%)</label>
+              <input type="number" step="0.002" min="0.002" id="ww_slope" />
+            </div>
+            <div class="field">
+              <label for="ww_n_manning">Hệ số nhám Manning (n)</label>
+              <select id="ww_n_manning"></select>
+            </div>
+            <div class="field">
+              <label for="ww_alpha">Hệ số α</label>
+              <input type="number" step="0.1" min="0.2" id="ww_alpha" />
+            </div>
+            <div class="field">
+              <label for="ww_length_m">Chiều dài tuyến (m)</label>
+              <input type="number" step="0.5" min="0.1" id="ww_length_m" />
+            </div>
+            <div class="field">
+              <label for="ww_manualQ_ls">Nhập trực tiếp lưu lượng q_th (L/s)</label>
+              <input type="number" step="0.05" min="0" id="ww_manualQ_ls" placeholder="Tự tính từ thiết bị" />
+            </div>
+          </div>
+
+          <h2 style="margin-top: 16px;">Số lượng thiết bị thoát nước</h2>
+          <div id="ww_fixtures" class="fixtures-grid"></div>
+        </div>
+
+        <div class="card">
+          <h2>Kết quả kiểm tra thủy lực & mặt cắt ngang</h2>
+          <div id="ww_result"></div>
+          <div id="ww_svg_box" class="svg-wrap"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="ww_apply_rec">Áp dụng cỡ ống đề xuất</button>
+            <button type="button" class="btn" id="ww_add_line">Lưu tuyến vào bảng tổng hợp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ỐNG THOÁT NƯỚC MƯA -->
+    <section id="panel-storm" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Thông số thoát nước mưa mái / sân</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="st_lineName">Tên tuyến thoát mưa</label>
+              <input type="text" id="st_lineName" />
+            </div>
+            <div class="field">
+              <label for="st_area_m2">Diện tích thu nước F (m²)</label>
+              <input type="number" step="1" min="0" id="st_area_m2" />
+            </div>
+            <div class="field">
+              <label for="st_psi">Hệ số dòng chảy ψ</label>
+              <input type="number" step="0.05" min="0.1" max="1" id="st_psi" />
+            </div>
+            <div class="field">
+              <label for="st_q5_preset">Khu vực tham khảo q5</label>
+              <select id="st_q5_preset"></select>
+            </div>
+            <div class="field">
+              <label for="st_q5_ls_ha">Cường độ mưa q5 (L/s.ha)</label>
+              <input type="number" step="5" min="10" id="st_q5_ls_ha" />
+            </div>
+            <div class="field">
+              <label for="st_ds_d_mm">Cỡ ống đứng thoát mưa</label>
+              <select id="st_ds_d_mm"></select>
+            </div>
+            <div class="field">
+              <label for="st_ds_count">Số lượng ống đứng</label>
+              <input type="number" step="1" min="1" id="st_ds_count" />
+            </div>
+            <div class="field">
+              <label for="st_col_d_mm">Cỡ ống ngang thu gom</label>
+              <select id="st_col_d_mm"></select>
+            </div>
+            <div class="field">
+              <label for="st_col_slope">Độ dốc ống ngang (m/m)</label>
+              <input type="number" step="0.002" min="0.003" id="st_col_slope" />
+            </div>
+            <div class="field">
+              <label for="st_col_length_m">Chiều dài ống ngang (m)</label>
+              <input type="number" step="0.5" min="0.5" id="st_col_length_m" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Kết quả tính & chọn ống thoát nước mưa</h2>
+          <div id="st_result"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="st_apply_rec">Áp dụng số ống & cỡ đề xuất</button>
+            <button type="button" class="btn" id="st_add_line">Lưu tuyến vào bảng tổng hợp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TỔNG HỢP TUYẾN ỐNG -->
+    <section id="panel-summary" class="tab-panel">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h2 style="margin: 0;">Bảng tổng hợp đường kính & chiều dài các tuyến ống</h2>
+          <button type="button" class="btn" id="btn_clear_lines">Xóa toàn bộ danh sách</button>
+        </div>
+        <div id="summary_breakdown"></div>
+        <div class="table-wrap" style="margin-top: 12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Hệ thống</th>
+                <th>Tên tuyến</th>
+                <th>Vật liệu</th>
+                <th>Đường kính chọn</th>
+                <th>Chiều dài (m)</th>
+                <th>Thông số tính</th>
+                <th>Đánh giá</th>
+              </tr>
+            </thead>
+            <tbody id="summary_tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/data/pipe-sizes.js"></script>
+  <script src="./js/data/sample-data.js"></script>
+  <script src="./js/calc/water-supply.js"></script>
+  <script src="./js/calc/wastewater.js"></script>
+  <script src="./js/calc/stormwater.js"></script>
+  <script src="./js/ui/render-svg.js"></script>
+  <script src="./js/ui/summary-table.js"></script>
+  <script src="./js/ui/app.js"></script>
+  <script src="./js/main.js"></script>
+</body>
+</html>
